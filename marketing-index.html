@@ -1,0 +1,341 @@
+<title>Coffee Brew — Dein Brühprotokoll</title>
+<meta name="description" content="Coffee Brew: Brühparameter, Kaffeesorten und Equipment verwalten — mit iCloud-Sync zwischen deinen Geräten.">
+<style>
+  :root {
+    --crema: #F2ECE0;
+    --crema-deep: #E8DFCF;
+    --roast-dark: #2A1D16;
+    --roast-medium: #6B4A34;
+    --roast-soft: #8A6C56;
+    --copper: #A85A28;
+    --copper-strong: #8C4A20;
+    --stone-line: #CBBBA4;
+    --paper-shadow: rgba(42, 29, 22, 0.10);
+
+    --bg: var(--crema);
+    --bg-panel: var(--crema-deep);
+    --ink: var(--roast-dark);
+    --ink-soft: var(--roast-medium);
+    --ink-faint: var(--roast-soft);
+    --accent: var(--copper);
+    --accent-strong: var(--copper-strong);
+    --line: var(--stone-line);
+    --shadow: var(--paper-shadow);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1C130D;
+      --bg-panel: #241A12;
+      --ink: #F2E9DC;
+      --ink-soft: #CDB79E;
+      --ink-faint: #A5876C;
+      --accent: #D98C4A;
+      --accent-strong: #E9A868;
+      --line: #3B2C20;
+      --shadow: rgba(0, 0, 0, 0.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1C130D; --bg-panel: #241A12; --ink: #F2E9DC; --ink-soft: #CDB79E;
+    --ink-faint: #A5876C; --accent: #D98C4A; --accent-strong: #E9A868;
+    --line: #3B2C20; --shadow: rgba(0, 0, 0, 0.4);
+  }
+  :root[data-theme="light"] {
+    --bg: var(--crema); --bg-panel: var(--crema-deep); --ink: var(--roast-dark);
+    --ink-soft: var(--roast-medium); --ink-faint: var(--roast-soft); --accent: var(--copper);
+    --accent-strong: var(--copper-strong); --line: var(--stone-line); --shadow: var(--paper-shadow);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Avenir Next', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 1.5rem; }
+
+  header.hero {
+    padding: 5.5rem 0 4.5rem;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .steam {
+    position: absolute;
+    top: -40px; right: -60px;
+    width: 340px; height: 340px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .steam path { stroke: var(--accent); }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 1.1rem;
+  }
+
+  h1 {
+    font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    font-size: clamp(2.6rem, 7vw, 4.4rem);
+    line-height: 1.03;
+    margin: 0 0 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+
+  .hero p.lede {
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 42ch;
+    margin: 0 0 2.2rem;
+  }
+
+  .cta-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.3rem;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .badge svg { width: 16px; height: 16px; }
+
+  .hint {
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+  }
+
+  main { padding: 4.5rem 0; }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin: 0 0 0.6rem;
+  }
+
+  h2 {
+    font-family: Georgia, 'Iowan Old Style', serif;
+    font-size: clamp(1.6rem, 3.2vw, 2.1rem);
+    margin: 0 0 2.4rem;
+    max-width: 24ch;
+    text-wrap: balance;
+    font-weight: 600;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 5rem;
+  }
+
+  .feature {
+    background: var(--bg);
+    padding: 1.9rem 1.7rem;
+  }
+
+  .feature svg {
+    width: 26px; height: 26px;
+    stroke: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .feature h3 {
+    font-size: 1.02rem;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+  }
+
+  .feature p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2.2rem;
+    margin-bottom: 5rem;
+  }
+
+  .flow-step .num {
+    font-family: Georgia, serif;
+    font-size: 1.7rem;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.6rem;
+  }
+
+  .flow-step h3 { font-size: 1rem; margin: 0 0 0.4rem; font-weight: 600; }
+  .flow-step p { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; margin: 0; max-width: 30ch; }
+
+  .sync-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2.4rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 3px var(--shadow);
+    margin-bottom: 4rem;
+  }
+
+  .sync-panel svg { flex: none; width: 56px; height: 56px; stroke: var(--accent); }
+  .sync-panel h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+  .sync-panel p { margin: 0; color: var(--ink-soft); max-width: 48ch; line-height: 1.55; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 2.5rem 0 3.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+
+  footer a { color: var(--ink-soft); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    header.hero, .features, .flow, .sync-panel { animation: rise 0.6s ease-out both; }
+    .features { animation-delay: 0.08s; }
+    .flow { animation-delay: 0.12s; }
+    .sync-panel { animation-delay: 0.16s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  }
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <svg class="steam" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-width="1.4" stroke-linecap="round">
+      <path d="M60 120c0-30 20-30 20-55s-15-25-15-45"/>
+      <path d="M100 120c0-30 20-30 20-55s-15-25-15-45"/>
+      <path d="M140 120c0-30 20-30 20-55s-15-25-15-45"/>
+    </svg>
+    <p class="eyebrow">Für iPhone &amp; iPad</p>
+    <h1>Jede Tasse ein bisschen besser als die letzte.</h1>
+    <p class="lede">Coffee Brew ist dein persönliches Brühprotokoll: Mahlgrad, Temperatur, Brew Ratio und Bewertung — pro Bohne, pro Ausrüstung, jederzeit nachvollziehbar.</p>
+    <div class="cta-row">
+      <span class="badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v18M18 8h-9a3 3 0 0 0 0 6h1"/></svg>
+        Aktuell in TestFlight
+      </span>
+      <span class="hint">Öffentlicher App-Store-Release folgt.</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <p class="section-label">Was die App macht</p>
+    <h2>Alles, was eine gute Tasse ausmacht, an einem Ort.</h2>
+    <div class="features">
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h13a3 3 0 0 1 0 6h-1M4 8v8a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4v-2M4 8V5"/></svg>
+        <h3>Brühprotokoll</h3>
+        <p>Temperatur, Mahlgrad, Pulvermenge, Durchlaufzeit und Brew Ratio — Soll- und Ist-Werte im direkten Vergleich.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="12" cy="12" rx="7" ry="9"/><path d="M12 4c-2 3-2 5 0 8s2 5 0 8"/></svg>
+        <h3>Kaffeesorten-Bibliothek</h3>
+        <p>Rösterei-Empfehlungen und deine eigenen Zielwerte pro Bohne, dazu Mahlgrad und Pulvermenge je Mühle und Sieb.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h10l1 6-6 6-6-6z"/><path d="M12 15v6M8 21h8"/></svg>
+        <h3>Equipment-Verwaltung</h3>
+        <p>Maschinen, Mühlen und Siebe einmal anlegen und in jedem Brühvorgang wiederverwenden.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.6 6.6L21 11l-6.4 2.4L12 20l-2.6-6.6L3 11l6.4-2.4z"/></svg>
+        <h3>Verlauf mit Sternebewertung</h3>
+        <p>Jede Tasse bewerten, filtern nach Rösterei, Bohne oder Bewertung — und sehen, was wirklich funktioniert hat.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <h3>CSV-Export &amp; Import</h3>
+        <p>Brühvorgänge, Sorten und Equipment jederzeit als CSV sichern oder übertragen — über die iOS-Teilen-Funktion.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 0 1 15-6.7M21 12a9 9 0 0 1-15 6.7"/><path d="M17 3v4h-4M7 21v-4h4"/></svg>
+        <h3>Immer aktuell sortiert</h3>
+        <p>Manuell, nach Rösterei, alphabetisch, nach Neuheit oder nach aktiven Sorten — wie du es gerade brauchst.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">Zwischen Küche und Büro</p>
+    <h2>Auf allen Geräten dieselben Daten.</h2>
+    <div class="sync-panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="8" height="14" rx="1.5"/><rect x="14" y="6" width="6" height="16" rx="1.5"/><path d="M8 19h.01"/></svg>
+      <div>
+        <h3>Sync über dein eigenes iCloud</h3>
+        <p>Ein neuer Brühvorgang auf dem iPhone taucht automatisch auf dem iPad auf. Die Daten laufen ausschließlich über deinen privaten iCloud-Account — kein separates Konto, kein Server von uns.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-label">So läuft ein Brühvorgang</p>
+    <h2>Vom Anlegen bis zur Bewertung in drei Schritten.</h2>
+    <div class="flow">
+      <div class="flow-step">
+        <span class="num">01</span>
+        <h3>Equipment &amp; Sorte wählen</h3>
+        <p>Maschine, Mühle, Sieb und Kaffeesorte auswählen — Soll-Werte werden automatisch vorbefüllt.</p>
+      </div>
+      <div class="flow-step">
+        <span class="num">02</span>
+        <h3>Brühen &amp; eintragen</h3>
+        <p>Ist-Werte für Temperatur, Mahlgrad, Zeit und Menge festhalten, während du brühst.</p>
+      </div>
+      <div class="flow-step">
+        <span class="num">03</span>
+        <h3>Bewerten &amp; vergleichen</h3>
+        <p>Sterne vergeben, Kommentar notieren — und im Verlauf sehen, welche Kombination am besten war.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; width:100%;">
+    <span>Coffee Brew · von Tobias Platte</span>
+    <a href="https://quattro-platte.github.io/coffee-brew-datenschutz/">Datenschutzerklärung</a>
+  </div>
+</footer>
